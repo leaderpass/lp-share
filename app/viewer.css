@@ -554,6 +554,18 @@
 .shv-dl--small{ width: 28px; height: 26px; }
 .shv-dl.is-waiting{ cursor: progress; }
 .shv-dl.is-failed{ color: var(--warning); cursor: not-allowed; }
+/* Labeled gold Download button (under the player, list mode); icon-only on small screens. */
+.shv-dl--label{ padding: 7px 14px; font-size: 0.88rem; }
+.shv-dl--label.is-waiting{ background: var(--surface-3); border-color: var(--line-strong); color: var(--muted); filter: none; }
+.shv-dl--label.is-failed{ background: var(--surface-3); border-color: var(--line-strong); color: var(--warning); filter: none; }
+.shv-list .shv-row--two{ padding-right: 160px; }
+.shv-list .shv-row:not(.shv-row--two):not(.shv-row--none){ padding-right: 124px; }
+@media (max-width: 640px){
+  .shv-dl--label{ width: 36px; height: 34px; padding: 0; justify-content: center; }
+  .shv-dl--label .shv-dl-text{ display: none; }
+  .shv-list .shv-row--two{ padding-right: 84px; }
+  .shv-list .shv-row:not(.shv-row--two):not(.shv-row--none){ padding-right: 46px; }
+}
 .shv-dl-spin{ width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: shvSpin 0.9s linear infinite; }
 @media (prefers-reduced-motion: reduce){
   .shv-dl-spin{ animation: none; }
@@ -571,7 +583,6 @@
 .shv-list .shv-row{ grid-template-columns: 120px minmax(0, 1fr); padding-top: 8px; padding-bottom: 8px; }
 .shv-list .shv-thumb{ width: 120px; }
 .shv-list .shv-row-title{ font-size: 0.92rem; }
-.shv-list .shv-row--two{ padding-right: 84px; }
 .shv-list .shv-row-copy{ opacity: 1; }
 .shv-row--static{ cursor: default; }
 .shv-row--static:hover{ background: none; }

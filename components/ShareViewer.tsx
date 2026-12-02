@@ -315,7 +315,7 @@ export function ShareViewer({ model, solo = false, initialAssetId }: Readonly<{ 
                         {copiedKey === `row:${i.assetId}` ? <IconCheck /> : <IconLink />}
                       </button>
                     )}
-                    {caps.download && <DownloadButton item={i} onOpen={(e) => openMenuAt(e, downloadItems(i))} />}
+                    {caps.download && <DownloadButton item={i} labeled onOpen={(e) => openMenuAt(e, downloadItems(i))} />}
                   </span>
                 </div>
               ))}
@@ -390,7 +390,7 @@ export function ShareViewer({ model, solo = false, initialAssetId }: Readonly<{ 
                 {copiedKey === `under:${item.assetId}` ? <IconCheck /> : <IconLink />}
               </button>
             )}
-            {caps.download && <DownloadButton item={item} onOpen={(e) => openMenuAt(e, downloadItems(item))} />}
+            {caps.download && <DownloadButton item={item} labeled onOpen={(e) => openMenuAt(e, downloadItems(item))} />}
           </div>
           {staff && !clientView && item.lposName && item.lposName !== item.title && <div className="shv-staff-note">{item.lposName}</div>}
         </main>
@@ -447,18 +447,22 @@ function rowClassFor(caps: ViewModel['share']['caps']): string {
 }
 
 /** Per-video download button: opens Original / Web / transcripts; shows progress while files are prepared. */
-function DownloadButton({ item, onOpen, small }: Readonly<{ item: ViewItem; onOpen: (e: React.MouseEvent) => void; small?: boolean }>) {
+function DownloadButton({ item, onOpen, small, labeled }: Readonly<{ item: ViewItem; onOpen: (e: React.MouseEvent) => void; small?: boolean; labeled?: boolean }>) {
   const d = item.download;
   const ready = d?.state === 'ready';
+  const failed = d?.state === 'failed';
   const title = ready ? 'Download'
-    : d?.state === 'failed' ? `Download unavailable${d.error ? ` - ${d.error}` : ''}`
+    : failed ? `Download unavailable${d.error ? ` - ${d.error}` : ''}`
     : `Preparing download${d?.progress ? ` · ${d.progress}%` : ''}`;
+  const base = labeled ? 'shv-btn shv-btn--gold shv-dl shv-dl--label' : `shv-icon-btn shv-dl${small ? ' shv-dl--small' : ''}`;
+  const label = ready ? 'Download' : failed ? 'Unavailable' : 'Preparing';
   return (
     <button type="button"
-      className={`shv-icon-btn shv-dl${small ? ' shv-dl--small' : ''}${ready ? '' : ' is-waiting'}${d?.state === 'failed' ? ' is-failed' : ''}`}
+      className={`${base}${ready ? '' : ' is-waiting'}${failed ? ' is-failed' : ''}`}
       onClick={(e) => { if (ready) onOpen(e); else e.stopPropagation(); }}
       aria-disabled={!ready} title={title} aria-label={title}>
-      {ready || d?.state === 'failed' ? <IconDownload /> : <span className="shv-dl-spin" aria-hidden="true" />}
+      {ready || failed ? <IconDownload /> : <span className="shv-dl-spin" aria-hidden="true" />}
+      {labeled && <span className="shv-dl-text">{label}</span>}
     </button>
   );
 }
