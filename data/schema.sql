@@ -90,6 +90,8 @@ CREATE TABLE IF NOT EXISTS share_items (
   thumbnail_url  TEXT,
   download       TEXT,                       -- json, null while Download is off
   transcript     TEXT,                       -- json cues, null while Transcript is off
+  media_kind     TEXT NOT NULL DEFAULT 'video', -- 'video' | 'audio'
+  audio_key      TEXT,                       -- audio: R2 key of the original the player streams
   PRIMARY KEY (share_id, asset_id)
 );
 CREATE INDEX IF NOT EXISTS idx_share_items_token ON share_items(video_token);

@@ -32,6 +32,13 @@ function migrateSchema(conn: Database.Database): void {
   if (!uploadCols.some((c) => c.name === 'file_gone')) {
     conn.exec('ALTER TABLE uploads ADD COLUMN file_gone INTEGER NOT NULL DEFAULT 0');
   }
+  const itemCols = conn.prepare("PRAGMA table_info('share_items')").all() as Array<{ name: string }>;
+  if (!itemCols.some((c) => c.name === 'media_kind')) {
+    conn.exec("ALTER TABLE share_items ADD COLUMN media_kind TEXT NOT NULL DEFAULT 'video'");
+  }
+  if (!itemCols.some((c) => c.name === 'audio_key')) {
+    conn.exec('ALTER TABLE share_items ADD COLUMN audio_key TEXT');
+  }
 }
 
 /**

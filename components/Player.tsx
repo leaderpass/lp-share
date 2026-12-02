@@ -20,8 +20,12 @@ export type PlayerMarker = BarMarker;
 export interface SeekRequest { t: number; play: boolean }
 
 interface Props {
-  /** Cloudflare HLS manifest URL. */
+  /** Cloudflare HLS manifest URL, or a direct file URL (audio). */
   src: string;
+  /** Audio-only source: no scrub thumbnails; an audio panel shows in place of the picture. */
+  audio?: boolean;
+  /** Shown on the audio panel. */
+  title?: string;
   markers?: PlayerMarker[];
   seekTarget?: SeekRequest | null;
   onSeekHandled?: () => void;
@@ -68,7 +72,7 @@ function cfThumb(hlsUrl: string, t: number): string {
   return `${base}/thumbnails/thumbnail.jpg?time=${Math.max(0, Math.round(t))}s&height=180`;
 }
 
-export function Player({ src, markers = [], seekTarget, onSeekHandled, onCurrentTimeChange, pendingSpan = null, onPendingSpanChange, pauseSignal, selectedId = null, onSelect, onSpanMarked }: Readonly<Props>) {
+export function Player({ src, audio = false, title, markers = [], seekTarget, onSeekHandled, onCurrentTimeChange, pendingSpan = null, onPendingSpanChange, pauseSignal, selectedId = null, onSelect, onSpanMarked }: Readonly<Props>) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,7 +118,7 @@ export function Player({ src, markers = [], seekTarget, onSeekHandled, onCurrent
 
   // Prefetch a thumbnail grid once duration is known (probe one first; skip on 404).
   useEffect(() => {
-    if (!duration || duration <= 0) return;
+    if (audio || !duration || duration <= 0) return;
     const n = Math.max(THUMB_GRID_MIN, Math.min(THUMB_GRID_CAP, Math.ceil(duration / THUMB_TARGET_S)));
     const times = Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) / n) * duration));
     let cancelled = false;
@@ -127,7 +131,7 @@ export function Player({ src, markers = [], seekTarget, onSeekHandled, onCurrent
     probe.onerror = () => { if (!cancelled) gridTimesRef.current = []; };
     probe.src = thumbnailUrl(times[Math.floor(n / 2)]);
     return () => { cancelled = true; };
-  }, [duration, thumbnailUrl]);
+  }, [audio, duration, thumbnailUrl]);
 
   const scheduleHide = useCallback(() => {
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
@@ -369,6 +373,12 @@ export function Player({ src, markers = [], seekTarget, onSeekHandled, onCurrent
           }}
           onError={() => setUnavailable(true)}
         />
+        {audio && (
+          <div className={`mp-audio${playing ? ' is-playing' : ''}`} aria-hidden>
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+            {title && <span className="mp-audio-title">{title}</span>}
+          </div>
+        )}
         {!playing && !unavailable && currentTime === 0 && (
           <span className="mp-bigplay" aria-hidden>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4" /></svg>

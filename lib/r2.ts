@@ -20,7 +20,8 @@ const hmac = (key: crypto.BinaryLike, data: string) => crypto.createHmac('sha256
 const sha256hex = (data: string) => crypto.createHash('sha256').update(data).digest('hex');
 
 /** A URL that downloads `key` for `expiresIn` seconds, saved as `filename`. */
-export function presignR2Get(key: string, filename: string, expiresIn = 4 * 3600): string {
+/** Presigned GET. `inline` lets the browser play it in place (audio player) instead of saving it. */
+export function presignR2Get(key: string, filename: string, expiresIn = 4 * 3600, inline = false): string {
   const endpoint = (process.env.R2_ENDPOINT ?? '').replace(/\/$/, '');
   const accessKey = process.env.R2_ACCESS_KEY_ID ?? '';
   const secretKey = process.env.R2_SECRET_ACCESS_KEY ?? '';
@@ -39,7 +40,7 @@ export function presignR2Get(key: string, filename: string, expiresIn = 4 * 3600
     'X-Amz-Date': amzDate,
     'X-Amz-Expires': String(expiresIn),
     'X-Amz-SignedHeaders': 'host',
-    'response-content-disposition': `attachment; filename="${ascii}"; filename*=UTF-8''${rfc3986(filename)}`,
+    'response-content-disposition': `${inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${rfc3986(filename)}`,
   };
   const canonicalQuery = Object.keys(query).sort().map((k) => `${rfc3986(k)}=${rfc3986(query[k])}`).join('&');
   const canonicalRequest = ['GET', canonicalUri, canonicalQuery, `host:${url.host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');

@@ -106,6 +106,9 @@ export interface ShareItem {
   duration_s: number | null;
   hls_url: string | null;
   thumbnail_url: string | null;
+  media_kind: 'video' | 'audio';
+  /** Audio: R2 key of the original the player streams (null for video / not uploaded yet). */
+  audio_key: string | null;
   download: DownloadInfo | null;
   transcript: TranscriptCue[] | null;
 }
@@ -129,6 +132,9 @@ export interface SharePayload {
     duration_s: number | null;
     hls_url: string | null;
     thumbnail_url: string | null;
+    /** Absent from LPOS builds before audio support → 'video'. */
+    media_kind?: 'video' | 'audio';
+    audio_key?: string | null;
     download: DownloadInfo | null;
     transcript: TranscriptCue[] | null;
   }>;

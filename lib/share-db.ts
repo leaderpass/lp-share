@@ -109,9 +109,9 @@ export function upsertShareFromLpos(p: SharePayload): void {
     const release = conn.prepare('DELETE FROM share_items WHERE video_token = ? AND share_id != ?');
     const insItem = conn.prepare(
       `INSERT INTO share_items (share_id, asset_id, video_token, position, title, lpos_name, section,
-                                duration_s, hls_url, thumbnail_url, download, transcript)
+                                duration_s, hls_url, thumbnail_url, media_kind, audio_key, download, transcript)
        VALUES (@share_id, @asset_id, @video_token, @position, @title, @lpos_name, @section,
-               @duration_s, @hls_url, @thumbnail_url, @download, @transcript)`,
+               @duration_s, @hls_url, @thumbnail_url, @media_kind, @audio_key, @download, @transcript)`,
     );
     p.items.forEach((it, i) => {
       release.run(it.video_token, p.share.id);
@@ -119,6 +119,7 @@ export function upsertShareFromLpos(p: SharePayload): void {
         share_id: p.share.id, asset_id: it.asset_id, video_token: it.video_token, position: i,
         title: it.title, lpos_name: it.lpos_name, section: it.section ?? null,
         duration_s: it.duration_s ?? null, hls_url: it.hls_url ?? null, thumbnail_url: it.thumbnail_url ?? null,
+        media_kind: it.media_kind === 'audio' ? 'audio' : 'video', audio_key: it.audio_key ?? null,
         download: it.download ? JSON.stringify(it.download) : null,
         transcript: it.transcript ? JSON.stringify(it.transcript) : null,
       });

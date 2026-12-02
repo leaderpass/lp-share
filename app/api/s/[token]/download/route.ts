@@ -31,7 +31,7 @@ export async function GET(req: Request, { params }: { params: { token: string } 
   if (!file) return NextResponse.json({ error: 'This download is still being prepared.' }, { status: 409 });
   if (!isR2Configured()) return NextResponse.json({ error: 'Downloads aren’t available right now.' }, { status: 503 });
 
-  const title = sanitizeFilename(item.title.replace(/\.(mp4|mov|m4v|mxf|mkv|webm|avi)$/i, ''));
+  const title = sanitizeFilename(item.title.replace(/\.(mp4|mov|m4v|mxf|mkv|webm|avi|mp3|wav|m4a|aac|aiff?|flac|ogg|oga|opus)$/i, ''));
   const filename = kind === 'web' ? `${title} (web).mp4` : `${title}${file.ext}`;
   recordActivity(r.share, r.viewer, { kind: 'download', assetId: item.asset_id, fileKind: kind });
   return NextResponse.redirect(presignR2Get(file.key, filename), { status: 302, headers: { 'Cache-Control': 'no-store' } });

@@ -266,6 +266,15 @@
   display: block;
   object-fit: contain;
 }
+.mp-audio{
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 24px; text-align: center; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(219, 175, 95, 0.14), transparent 60%), #0d0d0f;
+  color: var(--accent, #dbaf5f);
+}
+.mp-audio svg{ opacity: 0.75; transition: opacity 0.3s; }
+.mp-audio.is-playing svg{ opacity: 1; }
+.mp-audio-title{ color: var(--text-strong, #f2f2f2); font-size: 1rem; font-weight: 600; max-width: 80%; overflow-wrap: anywhere; }
 .mp-error-overlay{
   position: absolute;
   inset: 0;
@@ -858,3 +867,6 @@ span.shv-thumb { background: linear-gradient(135deg, rgba(219, 175, 95, 0.16), r
 .mad-when-field input.is-bad{ border-color: #e06c6c; }
 .mad-when-now{ height: 26px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
 .mad-when-now:hover{ color: var(--text); border-color: var(--line-strong); }
+
+/* Audio items in the video list. */
+span.shv-thumb.shv-thumb--audio { display: grid; place-items: center; color: var(--accent); }

@@ -2,6 +2,7 @@ import 'server-only';
 import { listComments, shareItems } from './share-db';
 import type { CommentRow, Share, ShareCaps, ShareItem } from './types';
 import type { Viewer } from './viewer';
+import { isR2Configured, presignR2Get, sanitizeFilename } from './r2';
 
 /**
  * What the browser gets for a share. Never includes R2 keys, other shares'
@@ -17,6 +18,9 @@ export interface ViewItem {
   duration: number | null;
   hlsUrl: string | null;
   thumbnailUrl: string | null;
+  /** Audio-only file: plays from `audioUrl` (a presigned R2 link) with an audio panel instead of a picture. */
+  audio: boolean;
+  audioUrl: string | null;
   download: null | {
     state: 'preparing' | 'ready' | 'failed';
     progress: number;
@@ -39,6 +43,14 @@ export interface ViewModel {
   };
 }
 
+/** Long enough for a listening session; the page mints a fresh link on every load. */
+const AUDIO_URL_TTL_S = 12 * 3600;
+
+function audioUrlFor(it: ShareItem): string | null {
+  if (it.media_kind !== 'audio' || !it.audio_key || !isR2Configured()) return null;
+  return presignR2Get(it.audio_key, sanitizeFilename(it.title), AUDIO_URL_TTL_S, true);
+}
+
 function toViewItem(it: ShareItem, share: Share, staff: boolean): ViewItem {
   const d = share.caps.download ? it.download : null;
   return {
@@ -49,6 +61,8 @@ function toViewItem(it: ShareItem, share: Share, staff: boolean): ViewItem {
     duration: it.duration_s,
     hlsUrl: it.hls_url,
     thumbnailUrl: it.thumbnail_url,
+    audio: it.media_kind === 'audio',
+    audioUrl: audioUrlFor(it),
     download: d ? {
       state: d.state, progress: d.progress, error: d.error,
       original: d.original ? { size: d.original.size } : null,
